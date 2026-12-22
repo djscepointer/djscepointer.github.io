@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pointer · by Dhruvin Bhuptani</title>
+<meta name="theme-color" content="#0f5c4d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<section id="pick" hidden>
+  <img src="icon-192.png" alt="" width="72" height="72">
+  <h1>Pointer</h1>
+  <p class="by">by Dhruvin Bhuptani</p>
+  <h2>Pick your department</h2>
+  <div id="depts"></div>
+</section>
+
+<div id="app" hidden>
+  <header>
+    <div><h1>Pointer</h1><p class="by">by Dhruvin Bhuptani</p></div>
+    <button id="change" class="chip"></button>
+  </header>
+
+  <section class="hero">
+    <div class="ring" id="ring"><div><b id="likely">–</b><span>expected SGPA</span></div></div>
+    <div class="side">
+      <div><span>So far</span><b id="now">–</b></div>
+      <div><span>Best possible</span><b id="max">–</b></div>
+      <div><span>Likely range</span><b id="range">–</b></div>
+    </div>
+    <p id="note"></p>
+  </section>
+
+  <main>
+    <p id="semnote" class="info" hidden></p>
+    <div id="view-marks">
+      <div id="list"></div>
+      <details id="adder"><summary>+ Add a subject</summary>
+        <div class="grid">
+          <label>Subject<input id="n"></label>
+          <label>Credits<input id="cr" type="number" inputmode="numeric" value="3"></label>
+          <label>Internal out of<input id="im" type="number" inputmode="numeric" value="40"></label>
+          <label>End Sem out of<input id="em" type="number" inputmode="numeric" value="60"></label>
+        </div>
+        <button id="add" class="primary">Add subject</button>
+      </details>
+      <button id="reset" class="link">Clear marks / restore subjects for this semester</button>
+    </div>
+    <div id="view-plan" hidden>
+      <div class="box">
+        <h2>What SGPA do you want?</h2>
+        <div id="targets"></div>
+        <p id="verdict"></p>
+      </div>
+      <div id="plan"></div>
+    </div>
+    <footer>Unofficial calculator for DJSCE first year. Marks stay on your phone.</footer>
+  </main>
+
+  <nav>
+    <button data-sem="1">Sem I</button>
+    <button data-sem="2">Sem II</button>
+    <button data-plan>Target</button>
+  </nav>
+</div>
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
