@@ -74,7 +74,10 @@ function refresh() {
   const likely = any ? sgpaAt(0) : 0;
   $("likely").textContent = any ? likely.toFixed(2) : "–";
   $("ring").style.setProperty("--v", likely * 10);
-  $("now").textContent = any ? sgpa(done, done.map(s => gradeFor(analyse(s, marks(s)).rate * 100)[1])).toFixed(2) : "–";
+  $("now").textContent = any ? sgpa(done, done.map(s => {
+    const a = analyse(s, marks(s));
+    return a.failedHeads.length ? 0 : gradeFor(a.rate * 100)[1];
+  })).toFixed(2) : "–";
   $("max").textContent = sgpaAt("max").toFixed(2);
   $("range").textContent = any ? `${sgpaAt(-0.08).toFixed(1)} – ${sgpaAt(0.08).toFixed(1)}` : "–";
   $("note").textContent = any ? `Sem ${sem === 1 ? "I" : "II"} · expected assumes you keep scoring like you have so far.` : `Sem ${sem === 1 ? "I" : "II"} · enter marks in any subject to begin.`;
