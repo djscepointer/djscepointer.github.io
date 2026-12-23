@@ -1,52 +1,78 @@
-/* DJSCE D26 first year. Sem I: official branch schemes. Sem II: expected (the other group's set, Java instead of C). */
+/* DJSCE D26 first year. Sem I: official branch schemes (Theory & Lab/Tutorial graded separately). Sem II: expected. */
 const C = (id, label, max, kind) => ({ id, label, max, kind });
 const theory = () => [C("tt1","Term Test 1",15,"int"), C("tt2","Term Test 2",15,"int"), C("sla","Self-learning",10,"int"), C("see","End Sem",60,"see")];
 const tw = (max, label = "Term work") => C("tw", label, max, "tw");
 const S = (id, name, credits, parts) => ({ id, name, credits, parts });
-const lab = (id, name, credits, label = "Lab term work") => S(id, name, credits, [...theory(), tw(25, label)]);
-const prog = (id, name) => S(id, name, 3, [...theory(), tw(25,"Lab term work"), C("pr","Lab practical exam",25,"pr")]);
-const comm = id => S(id, "Engineering Communication", 2, [...theory().slice(0,3), tw(50,"Lab term work")]);
-const only = (id, name, credits, max) => S(id, name, credits, [tw(max)]);
 
-/* Branches that start with Graphics + Electrical. x = their science subject. */
-const typeB = (x, ai = "AI Foundations") => ({
-  sem1: [ lab("m1","Engineering Mathematics",4,"Tutorial"), x, prog("spc","Structured Programming (C)"),
-    lab("eg","Engineering Graphics",3), lab("beede","Basic Electrical & Digital Electronics",3,"Tutorial"),
-    only("iil","Ideation & Innovation Lab",1,25), only("hw","Health & Wellness",2,50), only("ai",ai,1,40) ],
-  sem2: phy => [ lab("s2_m2","Engineering Mathematics II",4,"Tutorial"), lab("s2_phy",phy,3), prog("s2_java","Java (OOP)"),
-    lab("s2_mech","Engineering Mechanics",3), comm("s2_comm"), only("s2_iil","Ideation & Innovation Lab",1,25),
-    only("s2_iks","Indian Knowledge System",2,50), only("s2_hw","Health & Wellness",2,50), only("s2_ai",ai,1,40) ]
+/* Split paired courses into separate Theory and Lab/Tutorial rows matching DJSCE SAP grade cards. */
+const lab = (id, name, credits, label = "Lab term work", suffix = "Lab") => [
+  S(id, `${name} (Theory)`, credits - 1, theory()),
+  S(`${id}_l`, `${name} (${suffix})`, 1, [tw(25, label)])
+];
+const prog = (id, name) => [
+  S(id, `${name} (Theory)`, 2, theory()),
+  S(`${id}_l`, `${name} (Lab)`, 1, [tw(25,"Lab term work"), C("pr","Lab practical exam",25,"pr")])
+];
+const comm = id => [
+  S(id, "Engineering Communication (Theory)", 1, theory().slice(0,3)),
+  S(`${id}_l`, "Engineering Communication (Lab)", 1, [tw(50,"Lab term work")])
+];
+const only = (id, name, credits, max) => S(id, name, credits, [tw(max)]);
+const bio = id => [S(id, "Biology for Computing", 3, theory())];
+
+/* Branches that start with Graphics + Electrical. x = their science subject array. */
+const typeB = (x, ai = "Artificial Intelligence Foundations") => ({
+  sem1: [
+    ...lab("m1","Engineering Mathematics",4,"Tutorial","Tutorial"), ...x, ...prog("spc","Structured Programming (C)"),
+    ...lab("eg","Engineering Graphics",3), ...lab("beede","Basic Electrical & Digital Electronics",3,"Tutorial","Tutorial"),
+    only("iil","Ideation & Innovation Lab",1,25), only("hw","Health & Wellness",2,50), only("ai",ai,1,40)
+  ],
+  sem2: phy => [
+    ...lab("s2_m2","Engineering Mathematics II",4,"Tutorial","Tutorial"), ...lab("s2_phy",phy,3), ...prog("s2_java","Java (OOP)"),
+    ...lab("s2_mech","Engineering Mechanics",3), ...comm("s2_comm"), only("s2_iil","Ideation & Innovation Lab",1,25),
+    only("s2_iks","Indian Knowledge System",2,50), only("s2_hw","Health & Wellness",2,50), only("s2_ai",ai,1,40)
+  ]
 });
+
 /* Branches that start with Physics + Mechanics. */
 const typeA = ai => ({
-  sem1: [ lab("m1","Engineering Mathematics",4,"Tutorial"), lab("phy","Quantum Physics",3), prog("spc","Structured Programming (C)"),
-    lab("mech","Applied Mechanics & Robotics",3), comm("comm"), only("iil","Ideation & Innovation Lab",1,25),
-    only("iks","Indian Knowledge System",2,50), only("hw","Health & Wellness",2,50), only("ai",ai,1,40) ],
-  sem2: sci => [ lab("s2_m2","Engineering Mathematics II",4,"Tutorial"), sci, prog("s2_java","Java (OOP)"),
-    lab("s2_eg","Engineering Graphics",3), lab("s2_beede","Basic Electrical & Digital Electronics",3,"Tutorial"),
-    only("s2_iil","Ideation & Innovation Lab",1,25), only("s2_hw","Health & Wellness",2,50), only("s2_ai",ai,1,40) ]
+  sem1: [
+    ...lab("m1","Engineering Mathematics",4,"Tutorial","Tutorial"), ...lab("phy","Quantum Physics",3), ...prog("spc","Structured Programming (C)"),
+    ...lab("mech","Applied Mechanics & Robotics",3), ...comm("comm"), only("iil","Ideation & Innovation Lab",1,25),
+    only("iks","Indian Knowledge System",2,50), only("hw","Health & Wellness",2,50), only("ai",ai,1,40)
+  ],
+  sem2: sci => [
+    ...lab("s2_m2","Engineering Mathematics II",4,"Tutorial","Tutorial"), ...sci, ...prog("s2_java","Java (OOP)"),
+    ...lab("s2_eg","Engineering Graphics",3), ...lab("s2_beede","Basic Electrical & Digital Electronics",3,"Tutorial","Tutorial"),
+    only("s2_iil","Ideation & Innovation Lab",1,25), only("s2_hw","Health & Wellness",2,50), only("s2_ai",ai,1,40)
+  ]
 });
-const bio = id => S(id, "Biology for Computing", 3, theory());
+
 const build = (t, name, short, arg) => ({ name, short, sem1: t.sem1, sem2: t.sem2(arg) });
 
-const mech = typeA("AI for Mechanical Engineers");
-mech.sem1 = [ mech.sem1[0], lab("phy","Engineering Physics",3), mech.sem1[2], lab("mech","Engineering Mechanics",3), comm("comm"),
-  lab("eg","Engineering Graphics I",2), mech.sem1[5], mech.sem1[6], mech.sem1[8] ];
+const mech = typeA("Introduction to AI for Mechanical Engineers");
+mech.sem1 = [
+  ...lab("m1","Engineering Mathematics",4,"Tutorial","Tutorial"), ...lab("phy","Engineering Physics",3),
+  ...prog("spc","Structured Programming (C)"), ...lab("mech","Engineering Mechanics",3), ...comm("comm"),
+  ...lab("eg","Engineering Graphics I",2), only("iil","Ideation & Innovation Lab",1,25),
+  only("iks","Indian Knowledge System",2,50), only("ai","Introduction to AI for Mechanical Engineers",1,40)
+];
 
 const DEPTS = {
-  comp: build(typeB(bio("bio")), "Computer Engineering", "COMPS", "Quantum Physics"),
-  it: build(typeB(bio("bio")), "Information Technology", "IT", "Quantum Physics"),
-  extc: build(typeB(lab("chem","Engineering Chemistry",3)), "Electronics & Telecommunication", "EXTC", "Physics"),
+  comp: build(typeB(bio("bio"), "Foundations of AI"), "Computer Engineering", "COMPS", "Quantum Physics"),
+  it: build(typeB(bio("bio"), "Fundamentals of AI"), "Information Technology", "IT", "Quantum Physics"),
+  extc: build(typeB(lab("chem","Engineering Chemistry",3), "AI Foundations"), "Electronics & Telecommunication", "EXTC", "Physics"),
   mech: build(mech, "Mechanical Engineering", "MECH", lab("s2_chem","Engineering Chemistry",3)),
   ds: build(typeA("Fundamentals of AI"), "CSE (Data Science)", "CSE-DS", bio("s2_bio")),
   iot: build(typeA("AI-Assisted Software Development"), "CSE (IoT, Cyber Security & Blockchain)", "IoT", bio("s2_bio")),
   aids: build(typeA("Version Control Fundamentals"), "AI & Data Science", "AI-DS", bio("s2_bio")),
-  aiml: build(typeA("AI Essentials"), "AI & Machine Learning", "AI-ML", bio("s2_bio"))
+  aiml: build(typeA("AI Essentials for Freshers"), "AI & Machine Learning", "AI-ML", bio("s2_bio"))
 };
+
 const GRADES = [["O",10,90],["A+",9,80],["A",8,70],["B+",7,60],["B",6,55],["C",5,50],["P",4,40]];
 
 const has = v => v !== undefined && v !== null && v !== "";
-/* A head is a group that must reach 40% on its own. */
+/* Each head (CA, SEE, TW, Practical) must independently reach 40%. */
 const headsOf = s => ["int","see","tw","pr"].map(k => s.parts.filter(p => p.kind === k)).filter(h => h.length);
 
 function analyse(s, marks = {}) {
@@ -80,12 +106,12 @@ function need(a, minPct) {
 /* Grade if you score fraction r on everything not yet entered. */
 function project(s, marks, r) {
   const a = analyse(s, marks);
-  let total = a.got, fail = a.failedHeads.length > 0;
+  const total = a.got + a.left * r;
+  let fail = a.failedHeads.length > 0;
   for (const h of headsOf(s)) {
     let sum = 0, max = 0;
     for (const p of h) { max += p.max; sum += has(marks[p.id]) ? +marks[p.id] : p.max * r; }
     if (sum < max * 0.4 - 1e-9) fail = true;
-    total += h.reduce((x,p) => x + (has(marks[p.id]) ? 0 : p.max * r), 0);
   }
   const pct = total / a.total * 100;
   const g = fail ? ["F",0,0] : gradeFor(pct);
@@ -101,10 +127,17 @@ const sgpa = (subjects, gps) => {
 function plan(subjects, allMarks, target) {
   const opts = subjects.map(s => {
     const a = analyse(s, allMarks[s.id] || {});
-    return GRADES.slice().reverse().map(g => {
+    const raw = GRADES.slice().reverse().map(g => {
       const n = need(a, g[2]);
       return n === null ? null : { grade:g[0], gp:g[1], need:n, left:a.left, effort: a.left ? n / a.left : 0 };
     }).filter(Boolean);
+    /* Keep only the highest grade achievable for any identical mark requirement. */
+    const deduped = [];
+    for (const o of raw) {
+      if (deduped.length && deduped[deduped.length - 1].need === o.need) deduped[deduped.length - 1] = o;
+      else deduped.push(o);
+    }
+    return deduped;
   });
   const at = opts.map(o => o.length ? 0 : -1);
   const gps = () => opts.map((o,i) => at[i] < 0 ? 0 : o[at[i]].gp);
